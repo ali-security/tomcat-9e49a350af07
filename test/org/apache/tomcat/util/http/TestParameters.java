@@ -240,6 +240,28 @@ public class TestParameters {
 
     }
 
+    @Test
+    public void testAddParametersLimitCountUnchangedOnReject() {
+        Parameters p = new Parameters();
+
+        p.setLimit(2);
+
+        p.addParameter("foo1", "value1");
+        p.addParameter("foo2", "value2");
+        Assert.assertEquals(2, p.size());
+
+        // Rejected parameters must not increase the count beyond the limit
+        for (int i = 0; i < 3; i++) {
+            try {
+                p.addParameter("foo3", "value3");
+                Assert.fail("Expected IllegalStateException");
+            } catch (IllegalStateException ise) {
+                // Expected
+            }
+            Assert.assertEquals(2, p.size());
+        }
+    }
+
     private void validateParameters(Parameter[] parameters, Parameters p) {
         Enumeration<String> names = p.getParameterNames();
 
